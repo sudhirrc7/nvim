@@ -1,5 +1,178 @@
+-- -- ============================================================
+-- -- CompetiTest: a second CP runner on <leader>a, next to the custom one on
+-- -- <leader>i. Languages, compilers, flags and the time limit all come from
+-- -- cp/config.lua, so both runners stay in sync.
+-- --
+-- -- Tests are stored as <name>_input0.txt / <name>_output0.txt, ... (CompetiTest
+-- -- numbers them from 0), so they don't clash with the <leader>i test files.
+-- --
+-- -- <leader>ac        run all tests, split UI
+-- -- <leader>aR        run all tests, popup UI
+-- -- <leader>ar        compile + run all tests in the last UI used
+-- -- <leader>aN        run again without recompiling
+-- -- <leader>aa        show/hide the last results
+-- -- <leader>an        add a test
+-- -- <leader>al        pick a test and edit it
+-- -- <leader>a0..a9    edit test N
+-- -- <leader>ad        pick a test and delete it
+-- -- <leader>ab        receive tests from Competitive Companion
+-- -- ============================================================
+--
+-- -- CompetiTest expands $(FNOEXT)/$(FEXT) for each file; "./" makes the binary
+-- -- run from the solution's directory instead of being looked up in PATH
+-- local FILE, OUT = "$(FNOEXT).$(FEXT)", "./$(FNOEXT)"
+--
+-- local function command(argv)
+--     return { exec = argv[1], args = vim.list_slice(argv, 2) }
+-- end
+--
+-- local function lang_commands()
+--     local compile, run = {}, {}
+--     for ft, lang in pairs(require("cp.config").LANGS) do
+--         if lang.build then
+--             compile[ft] = command(lang.build(FILE, OUT))
+--         end
+--         run[ft] = command(lang.run(FILE, OUT))
+--     end
+--     return compile, run
+-- end
+--
+-- -- The solution buffer: the current one, or the one whose CompetiTest UI the
+-- -- cursor is in
+-- local function source_buf()
+--     local buf = vim.api.nvim_get_current_buf()
+--     if vim.bo[buf].filetype ~= "CompetiTest" then
+--         return buf
+--     end
+--     for src, r in pairs(require("competitest.commands").runners) do
+--         for _, w in pairs(r.ui and r.ui.windows or {}) do
+--             if w.bufnr == buf then
+--                 return src
+--             end
+--         end
+--     end
+-- end
+--
+-- -- CompetiTest acts on the current buffer, so move to the solution's window
+-- -- first; this lets every keymap work from inside the UI too
+-- local function in_source(fn)
+--     return function()
+--         local buf = source_buf()
+--         local win = buf and vim.fn.bufwinid(buf) or -1
+--         if win == -1 then
+--             vim.notify("No solution window found", vim.log.levels.WARN)
+--             return
+--         end
+--         vim.api.nvim_set_current_win(win)
+--         fn(buf)
+--     end
+-- end
+--
+-- local function cmd(args)
+--     return in_source(function()
+--         vim.cmd("CompetiTest " .. args)
+--     end)
+-- end
+--
+-- -- Compile and run every test in the given runner UI ("split" or "popup"),
+-- -- or in the last one used when nil
+-- local function run(interface)
+--     return in_source(function(buf)
+--         local config = require("competitest.config")
+--         local runners = require("competitest.commands").runners
+--
+--         local ui = interface or config.current_setup.runner_ui.interface
+--         config.current_setup.runner_ui.interface = ui
+--         -- A runner keeps the UI it was created with, so drop it to switch
+--         local r = runners[buf]
+--         if r and r.config.runner_ui.interface ~= ui then
+--             r:kill_all_processes()
+--             if r.ui then
+--                 r.ui:delete()
+--             end
+--             runners[buf] = nil
+--         end
+--         vim.cmd("CompetiTest run")
+--     end)
+-- end
+--
+-- local toggle_results = in_source(function(buf)
+--     local r = require("competitest.commands").runners[buf]
+--     if not r then
+--         vim.notify("No CompetiTest results yet", vim.log.levels.WARN)
+--     elseif r.ui and r.ui.ui_visible then
+--         r.ui:hide_ui()
+--     else
+--         vim.cmd("CompetiTest show_ui")
+--     end
+-- end)
+--
+-- -- With laststatus=3 split windows have no statusline of their own, so show
+-- -- each one's name ("Testcases", "Input"...) in its winbar
+-- local function add_winbars()
+--     for _, win in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
+--         local buf = vim.api.nvim_win_get_buf(win)
+--         if
+--             vim.bo[buf].filetype == "CompetiTest"
+--             and vim.api.nvim_win_get_config(win).relative == ""
+--         then
+--             vim.wo[win].winbar = "%=%{get(b:, 'competitest_title', '')}%="
+--         end
+--     end
+-- end
+--
+-- local keys = {
+--     { "<leader>ac", run("split"), desc = "CompetiTest run (split)" },
+--     { "<leader>aR", run("popup"), desc = "CompetiTest run (popup)" },
+--     { "<leader>ar", run(), desc = "CompetiTest run" },
+--     {
+--         "<leader>aN",
+--         cmd("run_no_compile"),
+--         desc = "CompetiTest run without compiling",
+--     },
+--     { "<leader>aa", toggle_results, desc = "CompetiTest toggle results" },
+--     { "<leader>an", cmd("add_testcase"), desc = "CompetiTest add test" },
+--     { "<leader>al", cmd("edit_testcase"), desc = "CompetiTest edit test" },
+--     { "<leader>ad", cmd("delete_testcase"), desc = "CompetiTest delete test" },
+--     {
+--         "<leader>ab",
+--         cmd("receive testcases"),
+--         desc = "CompetiTest receive from Competitive Companion",
+--     },
+-- }
+--
+-- for n = 0, 9 do
+--     table.insert(keys, {
+--         "<leader>a" .. n,
+--         cmd("edit_testcase " .. n),
+--         desc = "CompetiTest test " .. n,
+--     })
+-- end
+
 return {
     "xeluxee/competitest.nvim",
-    dependencies = "MunifTanjim/nui.nvim",
-    opts = {},
+    enabled = false,
+    -- dependencies = "MunifTanjim/nui.nvim",
+    -- cmd = "CompetiTest",
+    -- keys = keys,
+    -- opts = function()
+    --     local compile, run_cmd = lang_commands()
+    --     return {
+    --         compile_command = compile,
+    --         run_command = run_cmd,
+    --         maximum_time = require("cp.config").TIMEOUT * 1000,
+    --         view_output_diff = true,
+    --         replace_received_testcases = true,
+    --         runner_ui = { interface = "split" },
+    --     }
+    -- end,
+    -- config = function(_, opts)
+    --     require("competitest").setup(opts)
+    --     vim.api.nvim_create_autocmd({ "WinNew", "BufWinEnter" }, {
+    --         group = vim.api.nvim_create_augroup("competitest_winbar", {}),
+    --         callback = function()
+    --             vim.schedule(add_winbars)
+    --         end,
+    --     })
+    -- end,
 }

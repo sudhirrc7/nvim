@@ -58,6 +58,7 @@ return {
         name = "casey.nvim",
         opts = {
             -- variant = "main", -- "main" | "black"
+            -- colorful = false, -- exact 4coder token colours (no blue/purple)
         },
     },
 
@@ -93,6 +94,19 @@ return {
             -- panel_floats = true, -- Cursor's darker widget background
             -- italic = false,
             -- bold = false,
+        },
+    },
+
+    -- Local SmileBASIC editor look (3DS / Switch): teal keywords, orange
+    -- labels, red numbers on pure black, with zero-padded line numbers in
+    -- grey tabs and ↵ line ends: `smilebasic`
+    -- (pixel fonts for it are in ~/.config/ghostty/config, commented out)
+    {
+        dir = "~/personal/smilebasic.nvim",
+        name = "smilebasic.nvim",
+        opts = {
+            -- gutter = false, -- keep the normal statuscolumn
+            -- eol = false, -- no ↵ at line ends
         },
     },
 
@@ -256,6 +270,7 @@ return {
                 "<leader>iz",
                 function()
                     local base_colors = {
+                        "#0C0B09",
                         "#1A1A1A",
                         "#141415",
                         "#181616",

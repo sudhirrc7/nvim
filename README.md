@@ -37,8 +37,8 @@ runner.
   Font)
 - [fish](https://fishshell.com) for the tmux sessionizer and C++ folder
   keymaps
-- For the CP runner, the compilers for the languages you use: `g++-16`
-  (Homebrew GCC), `gcc`, `rustc`, `go`, `javac`/`java`, `python3`, `node`,
+- For the CP runners, the compilers for the languages you use: `g++-16` and
+  `gcc-16` (Homebrew GCC), `rustc`, `go`, `javac`/`java`, `python3`, `node`,
   `bun`
 
 ## Installation
@@ -208,6 +208,32 @@ To import problems, install the
 browser extension and add `12345` under its custom ports. Press `<leader>ib`,
 then click the green `+` on the problem page. The samples replace the
 solution's existing tests.
+
+### CompetiTest
+
+[competitest.nvim](https://github.com/xeluxee/competitest.nvim) is set up as a
+second runner on `<leader>a`; every key also works from inside its UI. It uses
+the same languages, compilers, flags and time limit as the runner above (taken
+from `lua/cp/config.lua`). Its tests are numbered from 0 and stored as
+`<name>_input0.txt`/`<name>_output0.txt`, so the two runners don't share test
+files. Split windows show their names in the winbar.
+
+| Keys                | Action                                                   |
+| ------------------- | -------------------------------------------------------- |
+| `<leader>ac`        | Compile and run all tests in the split UI                |
+| `<leader>aR`        | Compile and run all tests in the popup UI                |
+| `<leader>ar`        | Compile and run all tests in the last UI used            |
+| `<leader>aN`        | Run all tests again without recompiling                  |
+| `<leader>aa`        | Show or hide the last results                            |
+| `<leader>an`        | Add a test                                               |
+| `<leader>al`        | Pick a test and edit it                                  |
+| `<leader>a0`–`a9`   | Edit test N                                              |
+| `<leader>ad`        | Pick a test and delete it                                |
+| `<leader>ab`        | Receive tests from Competitive Companion (port `27121`)  |
+
+In the results UI, `R` reruns a test, `<C-r>` reruns all, `d` toggles the
+diff, `i`/`a`/`o`/`e` open the input, expected output, stdout or stderr, and
+`q` closes.
 
 ## Flutter
 

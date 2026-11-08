@@ -57,7 +57,7 @@ M.LANGS = {
     c = {
         native = true,
         build = function(file, out)
-            return argv("gcc", C_FLAGS, file, "-o", out)
+            return argv("gcc-16", C_FLAGS, file, "-o", out)
         end,
         run = run_binary,
     },

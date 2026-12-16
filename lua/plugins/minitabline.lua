@@ -48,20 +48,31 @@ local function fit(s, width)
     return fit(s .. "…", width)
 end
 
--- " 󰢱 name 󰅖 ": every tab is as wide as the longest name needs (up to
--- MAX_NAME). While the numbers are shown they take the icon's place
-local function format(buf, label)
+-- What every tab needs to know about the others: the listed buffers, each
+-- one's position and the widest name. format() runs once per tab, so this is
+-- gathered once per redraw (in make_tabline_string, see config below)
+-- instead of in every format() call, which made a redraw O(buffers²).
+local tabs = { count = 0, index = {}, name_width = 1 }
+
+local function scan_tabs()
     local bufs = listed()
-    local name_width = 1
-    for _, b in ipairs(bufs) do
+    local index, name_width = {}, 1
+    for i, b in ipairs(bufs) do
+        index[b] = i
         local name = vim.fn.fnamemodify(vim.api.nvim_buf_get_name(b), ":t")
         name_width = math.max(name_width, vim.fn.strdisplaywidth(name))
     end
-    local lead = numbers and tostring(vim.fn.index(bufs, buf) + 1)
+    tabs = { count = #bufs, index = index, name_width = name_width }
+end
+
+-- " 󰢱 name 󰅖 ": every tab is as wide as the longest name needs (up to
+-- MAX_NAME). While the numbers are shown they take the icon's place
+local function format(buf, label)
+    local lead = numbers and tostring(tabs.index[buf] or 0)
         or require("mini.icons").get("file", vim.api.nvim_buf_get_name(buf))
-    lead = fit(lead, #tostring(#bufs))
+    lead = fit(lead, #tostring(tabs.count))
     local mark = vim.bo[buf].modified and MODIFIED or CLOSE
-    local name = fit(label, math.min(name_width, MAX_NAME))
+    local name = fit(label, math.min(tabs.name_width, MAX_NAME))
     return (" %s %s %s "):format(lead, name, mark)
 end
 
@@ -213,6 +224,7 @@ return {
             require("mini.tabline").setup(opts)
             local make = MiniTabline.make_tabline_string
             MiniTabline.make_tabline_string = function()
+                scan_tabs()
                 return add_close_buttons(make())
             end
             highlights()

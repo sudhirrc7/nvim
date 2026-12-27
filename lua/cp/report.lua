@@ -1,4 +1,5 @@
--- CP result window: test summaries, diffs and compile errors
+-- CP result window: test summaries, diffs and compile errors. The styles in
+-- cp/ui/ decide where it opens and what goes around these building blocks.
 local config = require("cp.config")
 local files = require("cp.files")
 
@@ -10,8 +11,12 @@ local ns = vim.api.nvim_create_namespace("cp_results")
 local result_buf = nil
 local result_win = nil
 
+function M.is_open()
+    return result_win ~= nil and vim.api.nvim_win_is_valid(result_win)
+end
+
 function M.close()
-    if result_win and vim.api.nvim_win_is_valid(result_win) then
+    if M.is_open() then
         vim.api.nvim_win_close(result_win, true)
     end
 
@@ -24,26 +29,32 @@ function M.rule(title, width)
         .. string.rep("─", math.max(4, width - vim.fn.strdisplaywidth(title)))
 end
 
--- Collects lines made of { text, highlight } chunks
+-- Collects lines made of { text, highlight } chunks.
+--   b.prefix  chunks put in front of every line
+--   b.width   cells there are for a line (default: the whole editor)
 function M.builder()
-    local b = { lines = {}, marks = {} }
+    local b = { lines = {}, marks = {}, prefix = {} }
 
     function b.add(chunks)
         local text, col = {}, 0
 
-        for _, chunk in ipairs(chunks or {}) do
+        for _, chunk in
+            ipairs(vim.list_extend(vim.list_slice(b.prefix), chunks or {}))
+        do
             if type(chunk) == "string" then
                 chunk = { chunk }
             end
 
+            local hl = chunk[2] or chunk.hl
+
             table.insert(text, chunk[1])
 
-            if chunk[2] then
+            if hl then
                 table.insert(b.marks, {
                     #b.lines,
                     col,
                     col + #chunk[1],
-                    chunk[2],
+                    hl,
                 })
             end
 
@@ -56,7 +67,39 @@ function M.builder()
     return b
 end
 
-function M.show(b)
+-- Fills a scratch buffer with a builder's lines
+function M.paint(buf, b)
+    vim.bo[buf].modifiable = true
+    vim.api.nvim_buf_set_lines(buf, 0, -1, false, b.lines)
+    vim.bo[buf].modifiable = false
+
+    vim.api.nvim_buf_clear_namespace(buf, ns, 0, -1)
+
+    for _, m in ipairs(b.marks) do
+        vim.api.nvim_buf_set_extmark(buf, ns, m[1], m[2], {
+            end_col = m[3],
+            hl_group = m[4],
+        })
+    end
+end
+
+-- Bottom split, focus stays in the solution
+local function open_split(buf, b)
+    local height =
+        math.max(6, math.min(#b.lines, math.floor(vim.o.lines * 0.4)))
+
+    return vim.api.nvim_open_win(buf, false, {
+        split = "below",
+        win = -1,
+        height = height,
+    })
+end
+
+-- Shows a builder in the result window, opened by open(buf, b) -> win.
+-- on_close() runs when the window goes away, however it is closed.
+function M.show(b, open, on_close)
+    M.close()
+
     if not result_buf or not vim.api.nvim_buf_is_valid(result_buf) then
         result_buf = vim.api.nvim_create_buf(false, true)
         vim.bo[result_buf].bufhidden = "wipe"
@@ -70,44 +113,31 @@ function M.show(b)
 
     local buf = result_buf
 
-    vim.bo[buf].modifiable = true
-    vim.api.nvim_buf_set_lines(buf, 0, -1, false, b.lines)
-    vim.bo[buf].modifiable = false
-
-    vim.api.nvim_buf_clear_namespace(buf, ns, 0, -1)
-
-    for _, m in ipairs(b.marks) do
-        vim.api.nvim_buf_set_extmark(buf, ns, m[1], m[2], {
-            end_col = m[3],
-            hl_group = m[4],
-        })
-    end
-
-    local height =
-        math.max(6, math.min(#b.lines, math.floor(vim.o.lines * 0.4)))
-
-    if result_win and vim.api.nvim_win_is_valid(result_win) then
-        vim.api.nvim_win_set_buf(result_win, buf)
-        vim.api.nvim_win_set_height(result_win, height)
-    else
-        -- Bottom split, focus stays in the solution
-        result_win = vim.api.nvim_open_win(buf, false, {
-            split = "below",
-            win = -1,
-            height = height,
-        })
-    end
+    M.paint(buf, b)
+    result_win = (open or open_split)(buf, b)
 
     local wo = vim.wo[result_win]
     wo.number = false
     wo.relativenumber = false
     wo.signcolumn = "no"
     wo.foldcolumn = "0"
-    wo.wrap = false
+    wo.wrap = b.wrap or false
+    wo.linebreak = b.wrap or false
+    wo.breakindent = b.wrap or false
     wo.list = false
     wo.spell = false
 
     vim.api.nvim_win_set_cursor(result_win, { 1, 0 })
+
+    if on_close then
+        vim.api.nvim_create_autocmd("WinClosed", {
+            pattern = tostring(result_win),
+            once = true,
+            callback = vim.schedule_wrap(on_close),
+        })
+    end
+
+    return result_win, buf
 end
 
 -- ============================================================
@@ -122,7 +152,7 @@ function M.ms(time)
     return string.format("%d ms", math.floor(time + 0.5))
 end
 
-local function format_time(r)
+function M.time(r)
     if r.status == "TLE" then
         return "> " .. config.TIMEOUT .. " s"
     end
@@ -183,7 +213,7 @@ function M.summary(b, ctx, results, title)
                 string.format("%-12s", vim.fn.fnamemodify(r.test.input, ":t")),
                 "Comment",
             },
-            { string.format("%10s", format_time(r)), "Number" },
+            { string.format("%10s", M.time(r)), "Number" },
             r.status ~= "AC" and { "   " .. s[2], s[3] } or "",
         })
     end
@@ -269,7 +299,8 @@ local function render_diff(b, expected, actual)
         colw = math.max(colw, vim.fn.strdisplaywidth(expected[i] or ""))
     end
 
-    local side_by_side = colw <= math.floor((vim.o.columns - numw - 12) / 2)
+    local side_by_side = colw
+        <= math.floor(((b.width or vim.o.columns) - numw - 12) / 2)
 
     if side_by_side then
         b.add({
@@ -320,10 +351,16 @@ local function render_diff(b, expected, actual)
 
                 b.add({ { "   ✗ line " .. i, "DiagnosticError" } })
                 b.add(
-                    vim.list_extend({ { "       expected │ ", "Comment" } }, left)
+                    vim.list_extend(
+                        { { "       expected │ ", "Comment" } },
+                        left
+                    )
                 )
                 b.add(
-                    vim.list_extend({ { "       yours    │ ", "Comment" } }, right)
+                    vim.list_extend(
+                        { { "       yours    │ ", "Comment" } },
+                        right
+                    )
                 )
             end
         end
@@ -361,15 +398,22 @@ function M.failure(b, r)
     end
 
     b.add({ { M.rule(title, 60), s[3] } })
+    M.details(b, r)
+end
 
+-- What went wrong in a failed test: the diff, signal or exit code + stderr
+function M.details(b, r)
     if r.status == "WA" then
         render_diff(b, r.expected, r.actual)
     elseif r.status == "TLE" then
+        local wide = (b.width or vim.o.columns) >= 52
+
         b.add({
             {
                 "   Killed after "
                     .. config.TIMEOUT
-                    .. " s (compile time not included)",
+                    .. " s"
+                    .. (wide and " (compile time not included)" or ""),
                 "Comment",
             },
         })
@@ -378,19 +422,29 @@ function M.failure(b, r)
     elseif r.status == "ERR" then
         b.add({ { "   " .. r.spawn_error, "DiagnosticError" } })
     elseif r.signal ~= 0 then
+        local signal = config.SIGNALS[r.signal] or ("signal " .. r.signal)
+        local after = "  after " .. M.time(r)
+
+        local room = (b.width or vim.o.columns) - 11
+
+        if #signal + #after > room then
+            after = ""
+        end
+
+        if #signal > room then
+            signal = signal:gsub(" %(.*", "")
+        end
+
         b.add({
             { "   Signal: ", "Comment" },
-            {
-                config.SIGNALS[r.signal] or ("signal " .. r.signal),
-                "DiagnosticError",
-            },
-            { "  after " .. format_time(r), "Comment" },
+            { signal, "DiagnosticError" },
+            { after, "Comment" },
         })
     else
         b.add({
             { "   Exit code: ", "Comment" },
             { tostring(r.code), "DiagnosticError" },
-            { "  after " .. format_time(r), "Comment" },
+            { "  after " .. M.time(r), "Comment" },
         })
     end
 
@@ -417,15 +471,8 @@ function M.failure(b, r)
     end
 end
 
-function M.compile_error(ctx, res)
-    local b = M.builder()
-
-    b.add({
-        { " COMPILATION FAILED ", "DiagnosticError" },
-        { " " .. ctx.name, "Comment" },
-    })
-    b.add()
-
+-- The compiler's messages
+function M.compiler_output(b, ctx, res)
     if res.spawn_error then
         b.add({ { "  " .. res.spawn_error, "DiagnosticError" } })
     elseif res.timed_out then
@@ -441,9 +488,6 @@ function M.compile_error(ctx, res)
 
         b.add({ { line, hl } })
     end
-
-    M.show(b)
-    vim.notify("Compilation failed", vim.log.levels.ERROR)
 end
 
 return M

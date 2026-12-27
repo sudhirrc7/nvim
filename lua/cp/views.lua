@@ -1,4 +1,5 @@
--- CP test views: side panel + floating editor
+-- CP test views: the panel next to the code + the floating editor. What they
+-- look like is up to the current style (cp/ui/), which creates the windows.
 --
 -- Inside the panel / editor:
 --     <Tab>     switch between input and expected output
@@ -10,14 +11,26 @@
 --     q         save and close
 local files = require("cp.files")
 local report = require("cp.report")
+local ui = require("cp.ui")
 
 local M = {}
 
 local INFO, WARN = vim.log.levels.INFO, vim.log.levels.WARN
 
-local panel = { wins = {}, bufs = {}, test = 1, busy = false }
-local editor = { wins = {}, bufs = {}, test = 1, busy = false, float = true }
+-- wins = { input, expected output }, extras = a style's other windows
+local panel = { kind = "panel", wins = {}, extras = {}, bufs = {}, test = 1 }
+local editor = {
+    kind = "editor",
+    wins = {},
+    extras = {},
+    bufs = {},
+    test = 1,
+    float = true,
+}
 M.panel = panel
+
+-- the panel's { dir, test } while it's closed to make room for results
+local suspended = nil
 
 -- Panel first so that after a delete the editor (if open) gets focus
 local views = { panel, editor }
@@ -29,7 +42,10 @@ local created = {}
 
 local function view_of(win)
     for _, view in ipairs(views) do
-        if vim.tbl_contains(view.wins, win) then
+        if
+            vim.tbl_contains(view.wins, win)
+            or vim.tbl_contains(view.extras, win)
+        then
             return view
         end
     end
@@ -39,8 +55,9 @@ end
 
 local function is_open(view)
     return #view.wins == 2
-        and vim.api.nvim_win_is_valid(view.wins[1])
-        and vim.api.nvim_win_is_valid(view.wins[2])
+        and vim.iter({ view.wins, view.extras })
+            :flatten()
+            :all(vim.api.nvim_win_is_valid)
 end
 
 -- Test folder: the view's folder when inside one, else the current file's
@@ -52,6 +69,18 @@ function M.dir()
     end
 
     local file = vim.fn.expand("%:p")
+
+    -- from the results: the solution next to them
+    if vim.bo.buftype ~= "" then
+        for _, win in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
+            local buf = vim.api.nvim_win_get_buf(win)
+
+            if vim.bo[buf].buftype == "" and not view_of(win) then
+                file = vim.api.nvim_buf_get_name(buf)
+                break
+            end
+        end
+    end
 
     if file == "" then
         vim.notify("Please save the file first", WARN)
@@ -134,13 +163,13 @@ local function close(view)
     local bufs = view.bufs
     view.bufs = {}
 
-    for _, win in ipairs(view.wins) do
+    for _, win in ipairs(vim.list_extend(view.wins, view.extras)) do
         if vim.api.nvim_win_is_valid(win) then
             pcall(vim.api.nvim_win_close, win, true)
         end
     end
 
-    view.wins = {}
+    view.wins, view.extras = {}, {}
     release(bufs)
     view.busy = false
 end
@@ -207,6 +236,7 @@ local function delete(view)
         end
     end
 
+    ui.forget(dir)
     vim.notify("Deleted Test " .. n, INFO)
 
     if count > 1 then
@@ -232,7 +262,10 @@ local function keymaps(buf)
     set("q", close, "Save and close")
 
     set("<Tab>", function(view, pane)
-        vim.api.nvim_set_current_win(view.wins[pane == 1 and 2 or 1])
+        local extra =
+            vim.tbl_contains(view.extras, vim.api.nvim_get_current_win())
+
+        vim.api.nvim_set_current_win(view.wins[(extra or pane == 2) and 1 or 2])
     end, "Switch input / expected output")
 
     -- ]t / [t wrap around: last -> first, first -> last
@@ -264,7 +297,11 @@ local function keymaps(buf)
         vim.notify("Saved Test " .. view.test, INFO)
     end, "Save input + expected output", { "n", "i" })
 
-    set("R", function()
+    set("R", function(view)
+        if vim.tbl_contains(view.extras, vim.api.nvim_get_current_win()) then
+            return
+        end
+
         local lines = files.split_lines(vim.fn.getreg("+"))
 
         vim.api.nvim_buf_set_lines(0, 0, -1, false, lines)
@@ -274,99 +311,14 @@ local function keymaps(buf)
 end
 
 -- ============================================================
--- Panel: full-height column on the right
--- ============================================================
-
-function panel.create(view, bufs)
-    local top = vim.api.nvim_open_win(bufs[1], false, {
-        split = "right",
-        win = -1,
-        width = math.floor(vim.o.columns * 0.4),
-    })
-    local bottom = vim.api.nvim_open_win(bufs[2], false, {
-        split = "below",
-        win = top,
-    })
-
-    for _, win in ipairs({ top, bottom }) do
-        vim.wo[win].winfixwidth = true
-        vim.wo[win].wrap = false
-    end
-
-    view.wins = { top, bottom }
-end
-
-function panel.decorate(view, count, input, output)
-    vim.wo[view.wins[1]].winbar = string.format(
-        "%%#Title# Test %d/%d %%*· Input  %%#Comment#%s",
-        view.test,
-        count,
-        vim.fn.fnamemodify(input, ":t")
-    )
-    vim.wo[view.wins[2]].winbar = string.format(
-        "%%#Title# Expected output %%#Comment#%s%%=]t [t · <C-n> new · <C-s> save ",
-        vim.fn.fnamemodify(output, ":t")
-    )
-end
-
--- ============================================================
--- Editor: two large floats side by side
--- ============================================================
-
-function editor.create(view, bufs)
-    local total = math.min(
-        vim.o.columns - 4,
-        math.max(60, math.floor(vim.o.columns * 0.94))
-    )
-    local height = math.max(8, math.floor(vim.o.lines * 0.82))
-    local left_width = math.floor(total / 2) - 2
-    local row = math.floor((vim.o.lines - height) / 2) - 1
-    local col = math.floor((vim.o.columns - total) / 2)
-
-    local geometry = {
-        { col = col, width = left_width },
-        { col = col + left_width + 2, width = total - left_width - 4 },
-    }
-
-    view.wins = {}
-
-    for i, g in ipairs(geometry) do
-        local win = vim.api.nvim_open_win(bufs[i], false, {
-            relative = "editor",
-            row = row,
-            col = g.col,
-            width = g.width,
-            height = height,
-            border = "single",
-            title = " ",
-            style = "minimal",
-        })
-
-        vim.wo[win].number = true
-        vim.wo[win].wrap = false
-
-        view.wins[i] = win
-    end
-end
-
-function editor.decorate(view, count, _, output)
-    vim.api.nvim_win_set_config(view.wins[1], {
-        title = string.format(" Test %d/%d · Input ", view.test, count),
-        title_pos = "center",
-        footer = " <Tab> switch · ]t [t · <C-n> new · <C-s> save · R paste · <C-x> delete · q close ",
-        footer_pos = "center",
-    })
-    vim.api.nvim_win_set_config(view.wins[2], {
-        title = " Expected output ",
-        title_pos = "center",
-        footer = " " .. vim.fn.fnamemodify(output, ":t") .. " ",
-        footer_pos = "center",
-    })
-end
-
--- ============================================================
 -- Show Test N in a view (reusing its windows when open)
 -- ============================================================
+
+-- Match the windows to the editor's size and the tests, redraw the titles
+local function resize(view)
+    view.layout.resize(view)
+    view.layout.draw(view, view.info)
+end
 
 show = function(view, n, pane, dir)
     dir = dir or view.dir
@@ -382,23 +334,38 @@ show = function(view, n, pane, dir)
     local bufs = { load(input), load(output) }
 
     if not is_open(view) then
-        for _, win in ipairs(view.wins) do
+        for _, win in ipairs(vim.list_extend(view.wins, view.extras)) do
             pcall(vim.api.nvim_win_close, win, true)
         end
 
-        view.create(view, bufs)
+        suspended = view ~= panel and suspended or nil
+        view.layout = ui.current()[view.kind]
+        view.layout.open(view, bufs)
     end
 
     view.dir = dir
     view.test = n
     view.bufs = bufs
+    view.info = {
+        test = n,
+        count = count,
+        input = input,
+        output = output,
+        status = function(i)
+            return ui.result(dir, i)
+        end,
+    }
 
     for i, win in ipairs(view.wins) do
         vim.api.nvim_win_set_buf(win, bufs[i])
         keymaps(bufs[i])
     end
 
-    view.decorate(view, count, input, output)
+    for _, win in ipairs(view.extras) do
+        keymaps(vim.api.nvim_win_get_buf(win))
+    end
+
+    resize(view)
     release(old)
 
     -- Floats take focus; the panel only keeps it if you were in it
@@ -431,6 +398,102 @@ vim.api.nvim_create_autocmd({ "WinEnter", "WinClosed" }, {
         end)
     end,
 })
+
+local function each_open(fn)
+    for _, view in ipairs(views) do
+        if is_open(view) and not view.busy then
+            fn(view)
+        end
+    end
+end
+
+-- Zooming or resizing the terminal
+vim.api.nvim_create_autocmd("VimResized", {
+    group = "cp_views",
+    callback = vim.schedule_wrap(function()
+        each_open(resize)
+    end),
+})
+
+-- Layouts that fit their text follow it while you type
+vim.api.nvim_create_autocmd({ "TextChanged", "TextChangedI" }, {
+    group = "cp_views",
+    pattern = { "input*.txt", "output*.txt" },
+    callback = function(ev)
+        each_open(function(view)
+            if view.layout.fit and vim.tbl_contains(view.bufs, ev.buf) then
+                view.layout.resize(view)
+            end
+        end)
+    end,
+})
+
+function M.is_view(win)
+    return view_of(win == 0 and vim.api.nvim_get_current_win() or win) ~= nil
+end
+
+-- New results came in
+function M.refresh()
+    each_open(function(view)
+        view.layout.draw(view, view.info)
+    end)
+end
+
+-- Reopen what is open around `switch()`, which changes the style
+function M.restyle(switch)
+    local reopen = {}
+    local current = vim.api.nvim_get_current_win()
+
+    for _, view in ipairs(views) do
+        if is_open(view) then
+            table.insert(reopen, {
+                view = view,
+                pane = view_of(current) == view
+                    and (current == view.wins[2] and 2 or 1),
+            })
+        end
+
+        close(view)
+    end
+
+    if suspended then
+        table.insert(reopen, 1, { view = panel, pane = false })
+    end
+
+    switch()
+
+    for _, r in ipairs(reopen) do
+        show(r.view, r.view.test, 1, r.view.dir)
+
+        if r.pane then
+            vim.api.nvim_set_current_win(r.view.wins[r.pane])
+        end
+    end
+end
+
+-- Hide the panel for something that needs its place. Returns a function that
+-- brings it back.
+function M.suspend_panel()
+    if is_open(panel) then
+        suspended = { dir = panel.dir, test = panel.test }
+        close(panel)
+    elseif suspended then
+        -- still away for results that these replace: now it's up to these
+        suspended = { dir = suspended.dir, test = suspended.test }
+    end
+
+    local mine = suspended
+
+    return function()
+        if
+            mine
+            and mine == suspended
+            and files.count_tests(mine.dir) >= mine.test
+        then
+            show(panel, mine.test, 1, mine.dir)
+        end
+    end
+end
 
 -- ============================================================
 -- Actions
@@ -465,13 +528,21 @@ function M.open_editor()
     end
 end
 
--- Test N in the panel if it's open, otherwise in the floating editor
+-- Test N in the panel if it's open, otherwise in the floating editor.
+-- When the panel already shows it, jump into the panel.
 function M.show_test(n)
     local view = is_open(panel) and panel or editor
     local dir = M.dir()
 
-    if dir then
-        show(view, n, 1, dir)
+    if not dir then
+        return
+    end
+
+    local again = view == panel and panel.test == n and panel.dir == dir
+    show(view, n, 1, dir)
+
+    if again then
+        vim.api.nvim_set_current_win(panel.wins[1])
     end
 end
 
@@ -502,6 +573,8 @@ function M.clean()
     -- The panel / editor may show files that are about to go
     M.close_all()
 
+    ui.forget(dir)
+
     local deleted = files.delete_tests(dir, 0)
 
     vim.notify(
@@ -517,7 +590,11 @@ local function test_preview(input, output)
 
     local function section(title, path)
         local header = report.rule(
-            string.format("── %s · %s ", title, vim.fn.fnamemodify(path, ":t")),
+            string.format(
+                "── %s · %s ",
+                title,
+                vim.fn.fnamemodify(path, ":t")
+            ),
             50
         )
 

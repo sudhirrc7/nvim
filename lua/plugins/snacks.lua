@@ -302,20 +302,19 @@ end
 return {
     "folke/snacks.nvim",
     opts = {
+        -- One Piece dashboard, laid out for the window's size on every resize
         dashboard = {
             enabled = true,
-            preset = {
-                -- keys = {},
-                header = [[
-                                                                   
-      ████ ██████           █████      ██                    
-     ███████████             █████                            
-     █████████ ███████████████████ ███   ███████████  
-    █████████  ███    █████████████ █████ ██████████████  
-   █████████ ██████████ █████████ █████ █████ ████ █████  
- ███████████ ███    ███ █████████ █████ █████ ████ █████ 
-██████  █████████████████████ ████ █████ █████ ████ ██████
-        ]],
+            sections = function(self)
+                return require("onepiece").sections(self)
+            end,
+        },
+        -- the empty statusline under the dashboard blends into it
+        styles = {
+            dashboard = {
+                wo = {
+                    winhighlight = "Normal:SnacksDashboardNormal,NormalFloat:SnacksDashboardNormal,StatusLine:SnacksDashboardNormal",
+                },
             },
         },
         lazygit = {

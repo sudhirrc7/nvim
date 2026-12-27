@@ -46,10 +46,10 @@ list of `{ name = ... }` style tables with a remembered current index and
 `next()`/`set()`; it backs the lualine styles (`plugins/lualine.lua`), Snacks
 explorer layouts (`plugins/snacks.lua`), Snacks picker layouts
 (`plugins/snacks-picker-styles.lua`) and blink.cmp menu styles
-(`plugins/blink.lua`, which bakes the saved style into opts and patches the
-live windows when cycling) and cursor shapes (`config/cursor.lua`, applied
-from `config/options.lua` at startup). New switchable styles should follow
-this pattern.
+(`plugins/blink.lua`, which bakes the saved style into opts and patches the live
+windows when cycling), the CP runner's looks (`cp/ui/init.lua`) and cursor
+shapes (`config/cursor.lua`, applied from `config/options.lua` at startup). New
+switchable styles should follow this pattern.
 
 ### Colorscheme pipeline
 
@@ -76,6 +76,26 @@ this pattern.
 - Plugins that compute colors from the theme (e.g. lualine styles) must
   recompute on `ColorScheme`, since themes switch at runtime.
 
+### Dashboard (`lua/onepiece/`)
+
+`plugins/snacks.lua` gives Snacks' dashboard a `sections` function, which Snacks
+calls on every render and resize. It must not be named `lua/dashboard/`: Snacks
+reports a loaded `dashboard` module as a conflict.
+
+- `init.lua` — picks one, two or three panes from the window size, then `fit()`
+  applies shrink/grow steps until the blocks fit. It compares layouts with
+  `heights`, so **an entry there must match the number of lines its block in
+  `blocks` returns**. Rows go to Snacks as one plain string and are colored by
+  `highlight()` with extmarks, because Snacks' per-chunk formatting is slow.
+- `art.lua` — palettes and the list of artworks (`util.styles`), drawn with
+  `config/pixels.lua` (half-block pixels, shared with the CP styles).
+  `sprites/*.lua` hold the pixel grids, one character per pixel.
+- `log.lua` — launch log (`onepiece_log` in the state dir, written by
+  `config/autocmds.lua` after startup), birthdays, quotes and calendar math.
+
+The first render runs before the first paint: don't load plugins in it. File
+icons wait for `VeryLazy` for that reason.
+
 ### CP runner (`lua/cp/`)
 
 - `config.lua` — time/output limits, Competitive Companion port, and the
@@ -85,9 +105,18 @@ this pattern.
   `output.txt`, `inputN.txt` ↔ `outputN.txt`).
 - `run.lua` — compiles once per run, runs every test (only run time is timed),
   generates outputs or checks against expected.
-- `report.lua` — result rendering (statuses/signals from `config.lua`, diffs).
-- `views.lua` — side panel and floating test editor with their buffer-local
-  keymaps.
+- `report.lua` — the result window and its building blocks (`builder()`, diffs,
+  statuses/signals from `config.lua`).
+- `views.lua` — state and buffer-local keymaps of the test panel and floating
+  editor. The windows themselves come from the current style.
+- `ui/` — the styles (`<leader>iu`). `ui/init.lua` lists them and documents the
+  functions each has to provide. `classic.lua`, `arcade.lua`, `grand_line.lua`,
+  `mission.lua` and `daily.lua` are loaded on first use. Shared parts: `kit.lua`
+  (cards, toasts, animations, columns, `dock()`/`screen()` layouts, and `skin()`
+  for styles with fixed colors of their own), `canvas.lua` (braille drawing) and
+  `print.lua` (headline font, halftone duck).
+  Don't run timers while tests run: redraws would end up in the measured time.
+  `run.lua` redraws before it starts the next test instead.
 - `companion.lua` — local TCP listener for the Competitive Companion browser
   extension; imported samples replace existing tests.
 - `init.lua` — keymap registration only.

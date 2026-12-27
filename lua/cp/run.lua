@@ -7,13 +7,15 @@
 -- Compile time is never counted.
 local config = require("cp.config")
 local files = require("cp.files")
+local kit = require("cp.ui.kit")
 local report = require("cp.report")
+local ui = require("cp.ui")
+local views = require("cp.views")
 
 local M = {}
 
 local LANGS = config.LANGS
-local INFO, WARN, ERROR =
-    vim.log.levels.INFO, vim.log.levels.WARN, vim.log.levels.ERROR
+local WARN = vim.log.levels.WARN
 
 -- ============================================================
 -- Current file context (saves the file)
@@ -201,16 +203,21 @@ local function classify(res)
 end
 
 -- ============================================================
--- Build once, run every test, hand results to on_done
+-- Build once, run every test, hand everything to the current style
 --
--- opts.need_expected  compare against outputN.txt
--- opts.stop_on_error  stop at the first crash / timeout
--- opts.on_test(r)     called after every test
+-- kind = "check"     compare against outputN.txt, show what's wrong
+--        "summary"   the same, but always show every test's result
+--        "generate"  write the output into outputN.txt instead, stop at the
+--                    first crash / timeout
 -- ============================================================
 
 local busy = false
 
-local function run(opts, on_done)
+-- for <leader>iu: shows the last results again
+local replay = nil
+
+local function run(kind)
+    local generate = kind == "generate"
     if busy then
         vim.notify("CP run already in progress", WARN)
         return
@@ -225,13 +232,14 @@ local function run(opts, on_done)
     -- Run against what's on screen, not stale files
     files.save_tests(ctx.dir)
 
-    local tests, find_err = files.find_tests(ctx.dir, opts.need_expected)
+    local tests, find_err = files.find_tests(ctx.dir, not generate)
 
     if not tests then
         vim.notify(find_err, WARN)
         return
     end
 
+    kit.clear()
     report.close()
     busy = true
 
@@ -243,16 +251,29 @@ local function run(opts, on_done)
         busy = false
     end
 
+    local function finish(results)
+        cleanup()
+
+        if not generate then
+            ui.remember(ctx.dir, results)
+            views.refresh()
+        end
+
+        replay = function()
+            ui.current().finish(ctx, results, kind)
+        end
+        ui.current().finish(ctx, results, kind)
+    end
+
     local function run_tests()
         local results = {}
 
         local function step(i)
             local last = results[#results]
-            local stop = opts.stop_on_error and last and last.status ~= "AC"
+            local stop = generate and last and last.status ~= "AC"
 
             if i > #tests or stop then
-                cleanup()
-                on_done(ctx, results)
+                finish(results)
                 return
             end
 
@@ -284,7 +305,10 @@ local function run(opts, on_done)
                 elseif r.status == "OK" then
                     r.status = "AC"
 
-                    if opts.need_expected then
+                    if generate then
+                        vim.fn.writefile(r.actual, test.output)
+                        files.reload(test.output)
+                    else
                         r.expected = files.normalize(files.read(test.output))
 
                         if not vim.deep_equal(r.expected, r.actual) then
@@ -295,8 +319,11 @@ local function run(opts, on_done)
 
                 table.insert(results, r)
 
-                if opts.on_test then
-                    opts.on_test(r)
+                if i < #tests then
+                    -- drawn before the next test starts, or its redraw
+                    -- would end up in that test's time
+                    ui.current().progress(ctx, tests, results)
+                    vim.cmd.redraw()
                 end
 
                 step(i + 1)
@@ -306,12 +333,13 @@ local function run(opts, on_done)
         step(1)
     end
 
+    ui.current().start(ctx, tests)
+
     if not ctx.lang.build then
+        vim.cmd.redraw()
         run_tests()
         return
     end
-
-    vim.notify("Compiling " .. ctx.name .. "...", INFO)
 
     exec(ctx.lang.build(ctx.file, out), {
         cwd = ctx.dir,
@@ -319,18 +347,17 @@ local function run(opts, on_done)
     }, function(res)
         if classify(res) ~= "OK" then
             cleanup()
-            report.compile_error(ctx, res)
+            replay = function()
+                ui.current().compile_error(ctx, res)
+            end
+            ui.current().compile_error(ctx, res)
             return
         end
 
         local _, warnings = res.stderr:gsub(": warning", "")
-        local msg = string.format("Compiled in %.1f s", res.time / 1000)
 
-        if warnings > 0 then
-            msg = msg .. string.format(" (%d warnings)", warnings)
-        end
-
-        vim.notify(msg .. " · running " .. #tests .. " tests", INFO)
+        ui.current().compiled(ctx, tests, res, warnings)
+        vim.cmd.redraw()
 
         if not ctx.lang.native then
             run_tests()
@@ -347,7 +374,7 @@ end
 -- Actions
 -- ============================================================
 
--- Compile + run the current file in a bottom terminal
+-- Compile + run the current file in a terminal
 local run_term_win = nil
 local quick_out = {}
 
@@ -381,103 +408,56 @@ function M.quick()
             pcall(vim.api.nvim_buf_delete, old_buf, { force = true })
         end
     else
-        vim.cmd("botright new")
-        vim.cmd("resize 15")
-        run_term_win = vim.api.nvim_get_current_win()
+        run_term_win = ui.current().terminal()
     end
 
     vim.fn.jobstart({ "sh", "-c", cmd }, { term = true, cwd = ctx.dir })
     vim.cmd("startinsert")
 end
 
--- Build once, write program output into outputN.txt.
--- Stops at the first crash / timeout.
 function M.generate()
-    run({
-        stop_on_error = true,
-        on_test = function(r)
-            if r.status == "AC" then
-                vim.fn.writefile(r.actual, r.test.output)
-                files.reload(r.test.output)
-            end
-        end,
-    }, function(_, results)
-        local last = results[#results]
-
-        if last.status ~= "AC" then
-            local b = report.builder()
-            report.failure(b, last)
-            report.show(b)
-
-            vim.notify(
-                last.test.name .. ": " .. config.STATUS[last.status][2],
-                ERROR
-            )
-            return
-        end
-
-        vim.notify(
-            string.format(
-                "Generated %d outputs · max %s",
-                #results,
-                report.ms(report.stats(results).max)
-            ),
-            INFO
-        )
-    end)
+    run("generate")
 end
 
--- Run all tests, compare with outputN.txt, show diffs
 function M.check()
-    run({ need_expected = true }, function(ctx, results)
-        local stats = report.stats(results)
-
-        if stats.failed == 0 then
-            vim.notify(
-                string.format(
-                    "✓ All %d tests passed · max %s",
-                    #results,
-                    report.ms(stats.max)
-                ),
-                INFO
-            )
-            return
-        end
-
-        local b = report.builder()
-        report.summary(b, ctx, results, "CP Results")
-
-        for _, r in ipairs(results) do
-            if r.status ~= "AC" then
-                report.failure(b, r)
-            end
-        end
-
-        report.show(b)
-
-        vim.notify(string.format("%d/%d passed", stats.passed, #results), ERROR)
-    end)
+    run("check")
 end
 
--- Quick pass/fail + timing summary for all tests
 function M.summary()
-    run({ need_expected = true }, function(ctx, results)
-        local stats = report.stats(results)
-        local b = report.builder()
+    run("summary")
+end
 
-        report.summary(b, ctx, results, "CP Summary")
-        report.show(b)
+-- Switch the look, taking whatever is open along
+function M.cycle_style()
+    local results = report.is_open() and replay
 
-        vim.notify(
-            string.format(
-                "%d/%d passed · max %s",
-                stats.passed,
-                #results,
-                report.ms(stats.max)
-            ),
-            stats.failed == 0 and INFO or ERROR
-        )
+    kit.clear()
+    report.close()
+    views.restyle(function()
+        ui.styles.next()
     end)
+
+    if run_term_win and vim.api.nvim_win_is_valid(run_term_win) then
+        vim.api.nvim_win_close(run_term_win, true)
+    end
+
+    if results and not busy then
+        results()
+    end
+
+    local style = ui.styles.current()
+
+    vim.notify(
+        string.format(
+            "%s  %s  (%d/%d)",
+            style.icon,
+            style.name,
+            ui.styles.index,
+            #ui.styles.list
+        ),
+        vim.log.levels.INFO,
+        { title = "CP style" }
+    )
 end
 
 return M

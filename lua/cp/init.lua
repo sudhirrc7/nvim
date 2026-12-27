@@ -20,6 +20,7 @@
 -- <leader>iw        save all CP test files
 -- <leader>ip        pick a test with Snacks, open it in the panel
 -- <leader>ib        receive a problem from Competitive Companion
+-- <leader>iu        switch to the next look (the list is in cp/ui/init.lua)
 --
 -- Settings (time limit, compilers...) are in cp/config.lua.
 -- ============================================================
@@ -56,9 +57,14 @@ function M.setup()
         end, "CP test " .. n)
     end
 
+    map("<leader>iu", run.cycle_style, "Cycle CP style")
     map("<leader>iw", views.save_all, "Save CP test files")
     map("<leader>ip", views.pick, "Pick CP test")
-    map("<leader>ib", companion.toggle, "Receive problem from Competitive Companion")
+    map(
+        "<leader>ib",
+        companion.toggle,
+        "Receive problem from Competitive Companion"
+    )
 end
 
 return M

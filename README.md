@@ -24,9 +24,15 @@ runner.
 - **8 completion menu styles.** `<leader>tz` cycles blink.cmp between my
   setup, blink's default, an nvim-cmp lookalike and IDE, Badge, Zen, Retro and
   Wide looks.
+- **One Piece dashboard.** Pixel art, a calendar, shortcuts, recent files and
+  projects, laid out again for whatever size the window is. See
+  [Dashboard](#dashboard).
 - **Competitive programming runner.** Compile once, run every sample, see a
   side-by-side diff of wrong answers, edit tests in a side panel, and import
   problems straight from the browser with Competitive Companion.
+- **5 looks for the competitive programming runner.** `<leader>iu` cycles
+  between Classic, an arcade cabinet, a voyage along the Grand Line, a space
+  mission and a newspaper about your bugs. See [Styles](#styles).
 
 ## Requirements
 
@@ -79,7 +85,10 @@ lua/config/
   transparency.lua       theme-independent transparency
   util.lua               state files and remembered style choices
   color.lua              color helpers (hex, blend, contrast)
+  pixels.lua             pixel art and big letters made of half blocks
 lua/cp/                  competitive programming runner (see below)
+lua/cp/ui/               its styles
+lua/onepiece/            dashboard (see below)
 lua/plugins/             one file per plugin or plugin group
 snippets/                custom snippets per language
 ```
@@ -92,7 +101,9 @@ fish and `plugins/flutter-tools.lua` adds Flutter/Dart.
 Choices that should survive a restart are saved in Neovim's state directory
 (`stdpath("state")`): the last colorscheme, transparency, the lualine style,
 the explorer style, the completion menu style, the cursorline toggle, the
-cursor style, the tabline toggle and the Flutter decoration toggles.
+cursor style, the tabline toggle, the dashboard artwork and its launch log, the
+CP runner's style and newspaper edition number, and the Flutter decoration
+toggles.
 
 ## Keymaps
 
@@ -175,6 +186,28 @@ search every keymap.
 | `<leader>cil` / `cir`           | LSP config / root dir                       |
 | `<leader>in` / `<leader>it`     | Notifications / treesitter picker           |
 
+## Dashboard
+
+Opens on startup, or with `<leader>fd`. It has three panes in a wide window,
+two in a medium one and a single one below 108 columns. When there isn't enough
+height, the artwork shrinks and the less important blocks drop out, so nothing
+is ever cut off, whatever the font size.
+
+| Keys                | Action                                                   |
+| ------------------- | -------------------------------------------------------- |
+| `a`                 | Next artwork (remembered)                                |
+| `<` / `>` / `=`     | Previous / next / current month in the calendar          |
+| `1`–`9`             | Open a recent file                                       |
+| `j` / `k` / `<CR>`  | Move to an entry and open it (projects too)              |
+
+The other shortcuts are listed on the dashboard itself. The artworks are the
+straw hat Jolly Roger, a ship seen through a porthole whose sky follows the time
+of day, a wanted poster whose bounty grows with every launch, and a devil fruit.
+
+In the calendar, gold days are the ones Neovim was opened on and red ones are
+One Piece birthdays. Weeks start on Sunday; change `M.week_start` in
+`lua/onepiece/init.lua` for Monday.
+
 ## Competitive programming runner
 
 Test cases live next to the solution as `input.txt`/`output.txt`,
@@ -194,16 +227,52 @@ The time limit, compiler flags and commands are in `lua/cp/config.lua`.
 | `<leader>iq`        | Compile and run the current file in a terminal           |
 | `<leader>ic`        | Toggle the test panel next to the code                   |
 | `<leader>il`        | Open the floating test editor                            |
-| `<leader>i1`–`i9`   | Jump to test N                                           |
+| `<leader>i1`–`i9`   | Show test N, press again to jump into the panel          |
 | `<leader>ip`        | Pick a test with a preview                               |
 | `<leader>iw`        | Save all test files                                      |
 | `<leader>iC`        | Delete all test files                                    |
+| `<leader>iu`        | Switch to the next of the five [styles](#styles)         |
 
 Inside the panel or editor, `<Tab>` switches between input and expected output.
 `]t`/`[t` move between tests, `<C-n>` adds one and `<C-x>` deletes one. `R`
 replaces the pane with the clipboard, `<C-s>` saves and `q` closes.
 
-To import problems, install the
+### Styles
+
+`<leader>iu` cycles through five looks. Whatever is open is reopened in the
+new style, and the last one is remembered.
+
+|                   | Panel                                       | Editor                             | While running                        | Results                                  | All passed     |
+| ----------------- | ------------------------------------------- | ---------------------------------- | ------------------------------------ | ---------------------------------------- | -------------- |
+| Classic           | Column on the right                         | Two floats                         | Notifications                        | Split at the bottom                      | Notification   |
+| Arcade            | Dock along the bottom with a stage list     | Full-screen cabinet                | Small screen in the corner           | Scoreboard in the middle                 | YOU WIN!       |
+| Grand Line        | Floating cards with a sea chart             | Page with the chart above the test | Ship sailing from test to test       | Captain's log on the right               | LAND HO!       |
+| Mission Control   | Green CRT column on the left with a globe   | Three monitors with a checklist    | Rocket climbing along the right edge | Console on the left with the flight path | ORBIT ACHIEVED |
+| The Daily Compile | Newspaper strip along the top with an index | Full newspaper page                | News ticker above the statusline     | Front page with a headline               | EXTRA! EXTRA!  |
+
+- In **Arcade**, each test is an alien that is gone once it passes. `<CR>` in
+  the stage list opens a stage. You score 1,000 points per passed test and up
+  to 1,000 more for speed.
+- In **Grand Line**, each test is an island, and every failed one has its diff
+  right below it in the log. The cards step aside while the log is open.
+- In **Mission Control**, the rocket climbs with every finished test. If one
+  fails, the console plots where the flight left its course, compares the run
+  times and lists every anomaly with its diff. The panel steps aside until you
+  close the console.
+- In **The Daily Compile**, the headline comes from the first failed test ("IT
+  WAS 144, NOT 12"), and every failure is an article with its diff. Editions
+  are numbered, and the count goes on after a restart.
+
+Mission Control and The Daily Compile keep their own colors (green glass, cream
+paper) under every theme; the others follow the colorscheme.
+
+If you're typing when the tests finish, the results of all styles but Classic
+wait until you leave insert mode. The win screens go away by themselves or when
+you move.
+
+### Importing problems
+
+Install the
 [Competitive Companion](https://github.com/jmerle/competitive-companion)
 browser extension and add `12345` under its custom ports. Press `<leader>ib`,
 then click the green `+` on the problem page. The samples replace the

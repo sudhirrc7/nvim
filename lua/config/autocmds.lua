@@ -76,3 +76,9 @@ ac({ "BufEnter", "BufWinEnter" }, {
         vim.opt_local.wrap = false
     end,
 })
+
+-- Log this launch for the dashboard's calendar and bounty (this file is
+-- loaded on VeryLazy, so it runs after startup)
+vim.defer_fn(function()
+    require("onepiece.log").record()
+end, 200)

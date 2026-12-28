@@ -1,3 +1,21 @@
+local util = require("config.util")
+
+-- `gd` in an oil buffer toggles the details, remembered across restarts
+local COLUMNS = { "icon" }
+local DETAILS = { "permissions", "size", "mtime", "icon" }
+local details = util.read_state("oil_details") == "1"
+
+local function toggle_details()
+    local columns = details and COLUMNS or DETAILS
+    require("oil").set_columns(columns)
+    -- oil refuses (with a warning) while an oil buffer has unsaved changes
+    if require("oil.config").columns ~= columns then
+        return
+    end
+    details = not details
+    util.write_state("oil_details", details and "1" or "0")
+end
+
 return {
     "stevearc/oil.nvim",
     lazy = false,
@@ -7,12 +25,7 @@ return {
     --     optional = true,
     -- },
     opts = {
-        columns = {
-            -- "permissions",
-            -- "size",
-            -- "mtime",
-            "icon",
-        },
+        columns = details and DETAILS or COLUMNS,
         win_options = {
             wrap = false,
             signcolumn = "no",
@@ -32,6 +45,11 @@ return {
         },
         keymaps = {
             ["q"] = "actions.close",
+            ["gd"] = {
+                callback = toggle_details,
+                desc = "Toggle details (permissions, size, time)",
+                mode = "n",
+            },
         },
         view_options = {
             show_hidden = false,

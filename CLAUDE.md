@@ -38,6 +38,19 @@ override/extend LazyVim's defaults rather than replacing them.
 - `config/keymaps.lua` ends with `require("cp").setup()`, which registers all
   `<leader>i*` CP runner keymaps.
 
+### Large files (`config/largefile.lua`)
+
+Snacks' bigfile turns treesitter and LSP off above 1.5 MB. This covers what is
+below that, required from `config/autocmds.lua`:
+
+- Over 5000 lines: Neovim's own indent script replaces treesitter's
+  `indentexpr`, and Markdown isn't formatted on save (`<leader>cf` still works).
+- Any line over 50 KB makes the file a `bigfile`.
+
+`queries/markdown/injections.scm` replaces the stock query to leave out
+`injection.combined`, which re-scans the whole file on every key. Don't add
+`TextChangedI`/`CursorMovedI` work that reads the whole buffer.
+
 ### Persistent state (`config/util.lua`)
 
 Choices that survive restarts are plain files in `stdpath("state")`, via

@@ -1,4 +1,15 @@
 return {
+    -- Mason enables every server it has installed, so these have to be turned
+    -- off here to stay off
+    {
+        "neovim/nvim-lspconfig",
+        opts = {
+            servers = {
+                emmet_language_server = { enabled = false },
+                html = { enabled = false },
+            },
+        },
+    },
     -- {
     --     "nvim-treesitter/nvim-treesitter",
     --     opts = {

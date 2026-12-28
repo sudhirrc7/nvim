@@ -77,6 +77,9 @@ ac({ "BufEnter", "BufWinEnter" }, {
     end,
 })
 
+-- Keep typing fast in large files
+require("config.largefile")
+
 -- Log this launch for the dashboard's calendar and bounty (this file is
 -- loaded on VeryLazy, so it runs after startup)
 vim.defer_fn(function()

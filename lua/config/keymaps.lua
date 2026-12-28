@@ -468,6 +468,7 @@ end, { desc = "Dashboard" })
 -- Spelling
 map("n", "<leader>!", "zg", { desc = "Add Word to Dictionary" })
 map("n", "<leader>@", "zug", { desc = "Remove Word from Dictionary" })
+map("n", "<leader>#", "1z=", { desc = "Spelling (First Option)" })
 
 -- Terminal Stuff: a floating Snacks terminal, unless a terminal plugin is installed
 if not LazyVim.has("floaterm.nvim") and not LazyVim.has("toggleterm.nvim") then
@@ -518,9 +519,6 @@ if Snacks.scroll.enabled then
         end, { expr = true })
     end
 end
-
--- Select first option for spelling
-map("n", "<leader>S", "1z=", { desc = "Spelling (First Option)" })
 
 -- exit insert mode using jj
 map("i", "jj", "<Esc>", { noremap = true, silent = true })

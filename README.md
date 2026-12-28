@@ -81,6 +81,7 @@ lua/config/
   options.lua            editor options
   keymaps.lua            general keymaps
   autocmds.lua           autocommands
+  largefile.lua          keeps typing fast in large files
   termsync.lua           writes the colorscheme palette to terminal configs
   transparency.lua       theme-independent transparency
   util.lua               state files and remembered style choices
@@ -90,6 +91,7 @@ lua/cp/                  competitive programming runner (see below)
 lua/cp/ui/               its styles
 lua/onepiece/            dashboard (see below)
 lua/plugins/             one file per plugin or plugin group
+queries/                 treesitter query overrides
 snippets/                custom snippets per language
 ```
 
@@ -100,10 +102,10 @@ fish and `plugins/flutter-tools.lua` adds Flutter/Dart.
 
 Choices that should survive a restart are saved in Neovim's state directory
 (`stdpath("state")`): the last colorscheme, transparency, the lualine style,
-the explorer style, the completion menu style, the cursorline toggle, the
-cursor style, the tabline toggle, the dashboard artwork and its launch log, the
-CP runner's style and newspaper edition number, and the Flutter decoration
-toggles.
+the explorer style, Oil's detail columns, the completion menu style, the
+cursorline toggle, the cursor style, the tabline toggle, the dashboard artwork
+and its launch log, the CP runner's style and newspaper edition number, and the
+Flutter decoration toggles.
 
 ## Keymaps
 
@@ -134,8 +136,10 @@ search every keymap.
 | ----------------------------- | ------------------------------------------ |
 | `ff` / `fg`                   | Find files / live grep (fff.nvim)          |
 | `fz` / `fc`                   | Fuzzy grep / grep the word under the cursor |
+| `<leader>F` + `f` `g` `z` `c` | The same four, with leader                 |
 | `<leader>fz`                  | Jump to a directory with zoxide            |
 | `-` / `<leader>i-`            | Oil (buffer / float)                       |
+| `gd` (in Oil)                 | Permissions, size and time columns on/off  |
 | `\\`                          | mini.files (arrow keys work like hjkl)     |
 | `<leader>ie` / `iE` / `if`    | Fyler (left / right / floating)            |
 | `<leader>fV`                  | Open the working directory in VS Code      |
@@ -153,7 +157,7 @@ search every keymap.
 | `<leader>s1` / `s2` / `s3`    | Replace the word under the cursor (`gI` / `gi` / confirm) |
 | `<leader>ij`                  | Split / join a code block (treesj)             |
 | `<leader>ig`                  | Detect the buffer's indentation                |
-| `<leader>S` / `!` / `@`       | First spelling fix / add word / remove word    |
+| `<leader>!` / `@` / `#`       | Spelling: add word / remove word / use the first fix |
 
 ### Buffers and windows
 

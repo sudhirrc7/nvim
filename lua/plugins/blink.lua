@@ -275,10 +275,30 @@ local function cycle_style()
     )
 end
 
+-- Snippets with $TM_SELECTED_TEXT (many of the React ones) make blink read the
+-- system clipboard at the start of every word, which runs pbpaste and blocks
+-- for 20-40 ms. Give it the last text yanked, deleted or changed instead.
+local function fast_selected_text()
+    local selected = ""
+    vim.api.nvim_create_autocmd("TextYankPost", {
+        group = vim.api.nvim_create_augroup("blink_selected_text", {}),
+        callback = function()
+            selected = table.concat(vim.v.event.regcontents, "\n")
+        end,
+    })
+    LazyVim.on_load("blink.cmp", function()
+        local vars = require("blink.cmp.sources.snippets.default.builtin")
+        vars.lazy.TM_SELECTED_TEXT = function()
+            return selected
+        end
+    end)
+end
+
 local style = styles.current()
 
 return {
     "saghen/blink.cmp",
+    init = fast_selected_text,
     keys = {
         {
             "<leader>tb",

@@ -125,5 +125,39 @@ return {
             end,
             desc = "Search current word",
         },
+        -- the same four with leader: <leader>F, then the same second letter
+        { "<leader>F", "", desc = "+fff" },
+        {
+            "<leader>Ff",
+            function()
+                require("fff").find_files()
+            end,
+            desc = "Files",
+        },
+        {
+            "<leader>Fg",
+            function()
+                require("fff").live_grep()
+            end,
+            desc = "Grep",
+        },
+        {
+            "<leader>Fz",
+            function()
+                require("fff").live_grep({
+                    grep = { modes = { "fuzzy", "plain" } },
+                })
+            end,
+            desc = "Fuzzy Grep",
+        },
+        {
+            "<leader>Fc",
+            function()
+                require("fff").live_grep({
+                    query = vim.fn.expand("<cword>"),
+                })
+            end,
+            desc = "Current Word",
+        },
     },
 }

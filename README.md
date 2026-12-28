@@ -63,11 +63,11 @@ lazy.nvim bootstraps itself and installs every plugin on the first start.
 
 Point your terminal at the file Neovim generates:
 
-| Terminal  | Add to its config                                                          |
-| --------- | -------------------------------------------------------------------------- |
-| kitty     | `include nvim-theme.conf` in `kitty.conf`                                  |
-| Alacritty | `import = ["~/.config/alacritty/nvim-theme.toml"]` under `[general]`        |
-| Ghostty   | `theme = nvim-sync`                                                        |
+| Terminal  | Add to its config                                                    |
+| --------- | -------------------------------------------------------------------- |
+| kitty     | `include nvim-theme.conf` in `kitty.conf`                            |
+| Alacritty | `import = ["~/.config/alacritty/nvim-theme.toml"]` under `[general]` |
+| Ghostty   | `theme = nvim-sync`                                                  |
 
 The terminal keeps the theme's own background, so while transparency is on the
 editor shows the theme's colors through it.
@@ -115,80 +115,80 @@ search every keymap.
 
 ### UI toggles
 
-| Keys                        | Action                                         |
-| --------------------------- | ---------------------------------------------- |
-| `<leader>t1`                | Transparency on/off                            |
-| `<leader>tl`                | Pick a lualine style (live preview)            |
-| `<leader>te`                | Cycle the file explorer style                  |
-| `<leader>tz`                | Cycle the completion menu style                |
-| `<leader>tb` / `<C-q>`      | Completion menu auto-show on/off               |
-| `<leader>tx`                | Reserve a line for the command line            |
-| `<leader>uX`                | Statusline on/off                              |
-| `<leader>tL`                | Cursorline: full line ↔ line number only       |
-| `<leader>tB`                | Cursor: default → block → underline (insert)   |
-| `<leader>uu`                | Color column: off → 80 → 100                   |
-| `<leader>ul` / `<leader>uL` | Line numbers on/off, absolute ↔ relative       |
-| `<leader>iz`                | Cycle the Rose Pine background shade           |
+| Keys                        | Action                                       |
+| --------------------------- | -------------------------------------------- |
+| `<leader>t1`                | Transparency on/off                          |
+| `<leader>tl`                | Pick a lualine style (live preview)          |
+| `<leader>te`                | Cycle the file explorer style                |
+| `<leader>tz`                | Cycle the completion menu style              |
+| `<leader>tb` / `<C-q>`      | Completion menu auto-show on/off             |
+| `<leader>tx`                | Reserve a line for the command line          |
+| `<leader>uX`                | Statusline on/off                            |
+| `<leader>tL`                | Cursorline: full line ↔ line number only     |
+| `<leader>tB`                | Cursor: default → block → underline (insert) |
+| `<leader>uu`                | Color column: off → 80 → 100                 |
+| `<leader>ul` / `<leader>uL` | Line numbers on/off, absolute ↔ relative     |
+| `<leader>iz`                | Cycle the Rose Pine background shade         |
 
 ### Files
 
-| Keys                          | Action                                     |
-| ----------------------------- | ------------------------------------------ |
-| `ff` / `fg`                   | Find files / live grep (fff.nvim)          |
+| Keys                          | Action                                      |
+| ----------------------------- | ------------------------------------------- |
+| `ff` / `fg`                   | Find files / live grep (fff.nvim)           |
 | `fz` / `fc`                   | Fuzzy grep / grep the word under the cursor |
-| `<leader>F` + `f` `g` `z` `c` | The same four, with leader                 |
-| `<leader>fz`                  | Jump to a directory with zoxide            |
-| `-` / `<leader>i-`            | Oil (buffer / float)                       |
-| `gd` (in Oil)                 | Permissions, size and time columns on/off  |
-| `\\`                          | mini.files (arrow keys work like hjkl)     |
-| `<leader>ie` / `iE` / `if`    | Fyler (left / right / floating)            |
-| `<leader>fV`                  | Open the working directory in VS Code      |
+| `<leader>F` + `f` `g` `z` `c` | The same four, with leader                  |
+| `<leader>fz`                  | Jump to a directory with zoxide             |
+| `-` / `<leader>i-`            | Oil (buffer / float)                        |
+| `gd` (in Oil)                 | Permissions, size and time columns on/off   |
+| `\\`                          | mini.files (arrow keys work like hjkl)      |
+| `<leader>ie` / `iE` / `if`    | Fyler (left / right / floating)             |
+| `<leader>fV`                  | Open the working directory in VS Code       |
 
 ### Editing
 
-| Keys                          | Action                                         |
-| ----------------------------- | ---------------------------------------------- |
-| `<A-d>` / `<A-c>`             | Delete / change without yanking                |
-| `<A-s>`                       | Save without formatting                        |
-| `<C-e>`                       | Select all                                     |
-| `jj`                          | Leave insert mode                              |
-| `[<CR>` / `]<CR>`             | Add blank lines above / below (takes a count)  |
-| `<A-o>` / `<A-i>`             | Grow / shrink the selection (treesitter / LSP) |
-| `<leader>s1` / `s2` / `s3`    | Replace the word under the cursor (`gI` / `gi` / confirm) |
-| `<leader>ij`                  | Split / join a code block (treesj)             |
-| `<leader>ig`                  | Detect the buffer's indentation                |
-| `<leader>!` / `@` / `#`       | Spelling: add word / remove word / use the first fix |
+| Keys                       | Action                                                    |
+| -------------------------- | --------------------------------------------------------- |
+| `<A-d>` / `<A-c>`          | Delete / change without yanking                           |
+| `<A-s>`                    | Save without formatting                                   |
+| `<C-e>`                    | Select all                                                |
+| `jj`                       | Leave insert mode                                         |
+| `[<CR>` / `]<CR>`          | Add blank lines above / below (takes a count)             |
+| `<A-o>` / `<A-i>`          | Grow / shrink the selection (treesitter / LSP)            |
+| `<leader>s1` / `s2` / `s3` | Replace the word under the cursor (`gI` / `gi` / confirm) |
+| `<leader>ij`               | Split / join a code block (treesj)                        |
+| `<leader>ig`               | Detect the buffer's indentation                           |
+| `<leader>!` / `@` / `#`    | Spelling: add word / remove word / use the first fix      |
 
 ### Buffers and windows
 
-| Keys                              | Action                                   |
-| --------------------------------- | ---------------------------------------- |
-| `<Tab>` / `<S-Tab>`               | Next / previous buffer                   |
-| `<M-CR>`                          | Alternate buffer                         |
-| `<leader>bf` / `<leader>ba`       | First / last buffer                      |
-| `<leader>b1` … `<leader>b9`       | Go to the Nth buffer in the tabline (numbers show after `<leader>b`) |
-| `<leader>bl` / `<leader>br`       | Delete buffers to the left / right       |
-| `<leader>bt`                      | Toggle the tabline (mini.tabline)        |
-| Click a tab's `󰅖` (`●` if modified) | Close that buffer                      |
-| `<leader>th` / `<leader>tu`       | Close hidden / nameless buffers          |
-| `<leader>_` / `<leader>\`         | Split below / right                      |
-| `<C-arrows>`                      | Resize the window                        |
-| `<leader><arrows>`                | Move to a window                         |
-| `<A-arrows>`                      | Swap buffers between windows             |
+| Keys                                | Action                                                               |
+| ----------------------------------- | -------------------------------------------------------------------- |
+| `<Tab>` / `<S-Tab>`                 | Next / previous buffer                                               |
+| `<M-CR>`                            | Alternate buffer                                                     |
+| `<leader>bf` / `<leader>ba`         | First / last buffer                                                  |
+| `<leader>b1` … `<leader>b9`         | Go to the Nth buffer in the tabline (numbers show after `<leader>b`) |
+| `<leader>bl` / `<leader>br`         | Delete buffers to the left / right                                   |
+| `<leader>bt`                        | Toggle the tabline (mini.tabline)                                    |
+| Click a tab's `󰅖` (`●` if modified) | Close that buffer                                                    |
+| `<leader>th` / `<leader>tu`         | Close hidden / nameless buffers                                      |
+| `<leader>_` / `<leader>\`           | Split below / right                                                  |
+| `<C-arrows>`                        | Resize the window                                                    |
+| `<leader><arrows>`                  | Move to a window                                                     |
+| `<A-arrows>`                        | Swap buffers between windows                                         |
 
 ### Git, tools and info
 
-| Keys                            | Action                                      |
-| ------------------------------- | ------------------------------------------- |
-| `<leader>gnn`                   | Neogit (`c` commit, `p` pull, `P` push, `f` fetch) |
-| `<leader>gb` / `<leader>go`     | Blame line / open the line on the remote    |
-| `<leader>ft` / `<leader>fT`     | Floating terminal (root dir / cwd)          |
-| `<leader>tt`                    | tmux sessionizer                            |
-| `<leader>?`                     | Search the word under the cursor on Brave   |
-| `<leader>ll` / `lu` / `ls`      | Lazy / update / sync                        |
-| `<leader>cif` / `cic` / `ciL`   | Formatter / Conform / linter info           |
-| `<leader>cil` / `cir`           | LSP config / root dir                       |
-| `<leader>in` / `<leader>it`     | Notifications / treesitter picker           |
+| Keys                          | Action                                             |
+| ----------------------------- | -------------------------------------------------- |
+| `<leader>gnn`                 | Neogit (`c` commit, `p` pull, `P` push, `f` fetch) |
+| `<leader>gb` / `<leader>go`   | Blame line / open the line on the remote           |
+| `<leader>ft` / `<leader>fT`   | Floating terminal (root dir / cwd)                 |
+| `<leader>tt`                  | tmux sessionizer                                   |
+| `<leader>?`                   | Search the word under the cursor on Brave          |
+| `<leader>ll` / `lu` / `ls`    | Lazy / update / sync                               |
+| `<leader>cif` / `cic` / `ciL` | Formatter / Conform / linter info                  |
+| `<leader>cil` / `cir`         | LSP config / root dir                              |
+| `<leader>in` / `<leader>it`   | Notifications / treesitter picker                  |
 
 ## Dashboard
 
@@ -197,12 +197,12 @@ two in a medium one and a single one below 108 columns. When there isn't enough
 height, the artwork shrinks and the less important blocks drop out, so nothing
 is ever cut off, whatever the font size.
 
-| Keys                | Action                                                   |
-| ------------------- | -------------------------------------------------------- |
-| `a`                 | Next artwork (remembered)                                |
-| `<` / `>` / `=`     | Previous / next / current month in the calendar          |
-| `1`–`9`             | Open a recent file                                       |
-| `j` / `k` / `<CR>`  | Move to an entry and open it (projects too)              |
+| Keys               | Action                                          |
+| ------------------ | ----------------------------------------------- |
+| `a`                | Next artwork (remembered)                       |
+| `<` / `>` / `=`    | Previous / next / current month in the calendar |
+| `1`–`9`            | Open a recent file                              |
+| `j` / `k` / `<CR>` | Move to an entry and open it (projects too)     |
 
 The other shortcuts are listed on the dashboard itself. The artworks are the
 straw hat Jolly Roger, a ship seen through a porthole whose sky follows the time
@@ -222,20 +222,20 @@ compile time isn't counted.
 Supported languages: C++, C, Rust, Go, Java, Python, JavaScript and TypeScript.
 The time limit, compiler flags and commands are in `lua/cp/config.lua`.
 
-| Keys                | Action                                                   |
-| ------------------- | -------------------------------------------------------- |
-| `<leader>ib`        | Receive a problem from Competitive Companion             |
-| `<leader>iR`        | Run all tests, show a diff for each wrong answer         |
-| `<leader>ia`        | Pass/fail and timing summary                             |
-| `<leader>ir`        | Write the program's output into the `output*.txt` files  |
-| `<leader>iq`        | Compile and run the current file in a terminal           |
-| `<leader>ic`        | Toggle the test panel next to the code                   |
-| `<leader>il`        | Open the floating test editor                            |
-| `<leader>i1`–`i9`   | Show test N, press again to jump into the panel          |
-| `<leader>ip`        | Pick a test with a preview                               |
-| `<leader>iw`        | Save all test files                                      |
-| `<leader>iC`        | Delete all test files                                    |
-| `<leader>iu`        | Switch to the next of the five [styles](#styles)         |
+| Keys              | Action                                                  |
+| ----------------- | ------------------------------------------------------- |
+| `<leader>ib`      | Receive a problem from Competitive Companion            |
+| `<leader>iR`      | Run all tests, show a diff for each wrong answer        |
+| `<leader>ia`      | Pass/fail and timing summary                            |
+| `<leader>ir`      | Write the program's output into the `output*.txt` files |
+| `<leader>iq`      | Compile and run the current file in a terminal          |
+| `<leader>ic`      | Toggle the test panel next to the code                  |
+| `<leader>il`      | Open the floating test editor                           |
+| `<leader>i1`–`i9` | Show test N, press again to jump into the panel         |
+| `<leader>ip`      | Pick a test with a preview                              |
+| `<leader>iw`      | Save all test files                                     |
+| `<leader>iC`      | Delete all test files                                   |
+| `<leader>iu`      | Switch to the next of the five [styles](#styles)        |
 
 Inside the panel or editor, `<Tab>` switches between input and expected output.
 `]t`/`[t` move between tests, `<C-n>` adds one and `<C-x>` deletes one. `R`
@@ -291,22 +291,22 @@ from `lua/cp/config.lua`). Its tests are numbered from 0 and stored as
 `<name>_input0.txt`/`<name>_output0.txt`, so the two runners don't share test
 files. Split windows show their names in the winbar.
 
-| Keys                | Action                                                   |
-| ------------------- | -------------------------------------------------------- |
-| `<leader>ac`        | Compile and run all tests in the split UI                |
-| `<leader>aR`        | Compile and run all tests in the popup UI                |
-| `<leader>ar`        | Compile and run all tests in the last UI used            |
-| `<leader>aN`        | Run all tests again without recompiling                  |
-| `<leader>aa`        | Show or hide the last results                            |
-| `<leader>an`        | Add a test                                               |
-| `<leader>al`        | Pick a test and edit it                                  |
-| `<leader>a0`–`a9`   | Edit test N                                              |
-| `<leader>ad`        | Pick a test and delete it                                |
-| `<leader>ab`        | Receive tests from Competitive Companion (port `27121`)  |
+| Keys              | Action                                                  |
+| ----------------- | ------------------------------------------------------- |
+| `<leader>ac`      | Compile and run all tests in the split UI               |
+| `<leader>aR`      | Compile and run all tests in the popup UI               |
+| `<leader>ar`      | Compile and run all tests in the last UI used           |
+| `<leader>aN`      | Run all tests again without recompiling                 |
+| `<leader>aa`      | Show or hide the last results                           |
+| `<leader>an`      | Add a test                                              |
+| `<leader>al`      | Pick a test and edit it                                 |
+| `<leader>a0`–`a9` | Edit test N                                             |
+| `<leader>ad`      | Pick a test and delete it                               |
+| `<leader>ab`      | Receive tests from Competitive Companion (port `27121`) |
 
 In the results UI, `R` reruns a test, `<C-r>` reruns all, `d` toggles the
 diff, `i`/`a`/`o`/`e` open the input, expected output, stdout or stderr, and
-`q` closes.
+`q` close.
 
 ## Flutter
 
@@ -316,44 +316,44 @@ save. It uses the project's `.fvm/flutter_sdk` when the project pins a version
 with fvm, and the `flutter` on `$PATH` otherwise. Saving `pubspec.yaml` runs
 `pub get`. All keymaps are under `<leader>=`.
 
-| Keys                          | Action                                         |
-| ----------------------------- | ---------------------------------------------- |
-| `<leader>=r` / `=D`           | Run / run under the debugger (nvim-dap)        |
-| `<leader>=h` / `=H`           | Hot reload / hot restart                       |
-| `<leader>=q`                  | Quit the app                                   |
-| `<leader>=a` / `=A`           | Attach to / detach from a running app          |
-| `<leader>=d` / `=e`           | Pick a device / an emulator                    |
-| `<leader>=c`                  | Pick any flutter-tools command                 |
-| `<leader>=v`                  | Switch the project's SDK with fvm              |
-| `<leader>=o`                  | Widget outline                                 |
-| `<leader>=l` / `=L`           | Dev log / clear it                             |
-| `<leader>=w` / `=W`           | Widget previewer / stop it                     |
-| `<leader>=p` / `=P`           | `pub get` / `pub upgrade`                      |
-| `<leader>=s`                  | Go to the super class or method                |
-| `<leader>=n`                  | Rename, also renaming the file and imports     |
-| `<leader>=f`                  | Refactor actions (wrap / extract widget)       |
-| `<leader>=i` / `=F`           | Organize imports / fix all                     |
-| `<leader>=z` / `=x`           | Reanalyze the project / restart the Dart LSP   |
-| `<leader>=tt` / `to`          | Start DevTools / open it in the browser        |
-| `<leader>=ta` / `tc`          | Activate DevTools / copy the profiler URL      |
+| Keys                 | Action                                       |
+| -------------------- | -------------------------------------------- |
+| `<leader>=r` / `=D`  | Run / run under the debugger (nvim-dap)      |
+| `<leader>=h` / `=H`  | Hot reload / hot restart                     |
+| `<leader>=q`         | Quit the app                                 |
+| `<leader>=a` / `=A`  | Attach to / detach from a running app        |
+| `<leader>=d` / `=e`  | Pick a device / an emulator                  |
+| `<leader>=c`         | Pick any flutter-tools command               |
+| `<leader>=v`         | Switch the project's SDK with fvm            |
+| `<leader>=o`         | Widget outline                               |
+| `<leader>=l` / `=L`  | Dev log / clear it                           |
+| `<leader>=w` / `=W`  | Widget previewer / stop it                   |
+| `<leader>=p` / `=P`  | `pub get` / `pub upgrade`                    |
+| `<leader>=s`         | Go to the super class or method              |
+| `<leader>=n`         | Rename, also renaming the file and imports   |
+| `<leader>=f`         | Refactor actions (wrap / extract widget)     |
+| `<leader>=i` / `=F`  | Organize imports / fix all                   |
+| `<leader>=z` / `=x`  | Reanalyze the project / restart the Dart LSP |
+| `<leader>=tt` / `to` | Start DevTools / open it in the browser      |
+| `<leader>=ta` / `tc` | Activate DevTools / copy the profiler URL    |
 
 Debug overlays in the running app (the same as the keys in `flutter run`):
 
-| Keys                          | Action                                         |
-| ----------------------------- | ---------------------------------------------- |
-| `<leader>=mi`                 | Widget inspector                               |
-| `<leader>=md` / `mb`          | Debug paint / paint baselines                  |
-| `<leader>=mr` / `mp`          | Repaint rainbow / performance overlay          |
-| `<leader>=ms`                 | Slow animations                                |
-| `<leader>=ml` / `mt`          | Light ↔ dark / cycle the target platform       |
+| Keys                 | Action                                   |
+| -------------------- | ---------------------------------------- |
+| `<leader>=mi`        | Widget inspector                         |
+| `<leader>=md` / `mb` | Debug paint / paint baselines            |
+| `<leader>=mr` / `mp` | Repaint rainbow / performance overlay    |
+| `<leader>=ms`        | Slow animations                          |
+| `<leader>=ml` / `mt` | Light ↔ dark / cycle the target platform |
 
 Editor decorations are toggles that are remembered across restarts. They are
 set up the first time a Dart file is opened.
 
-| Keys                          | Action                                                   |
-| ----------------------------- | -------------------------------------------------------- |
-| `<leader>=ug`                 | Widget guides, tree lines between widgets (off by default) |
-| `<leader>=ut`                 | Closing tags, the widget name after its closing `)`      |
-| `<leader>=uc`                 | Document colors, swatches for `Colors.red` etc.          |
-| `<leader>=us`                 | Color style: background → foreground → `■` swatch        |
-| `<leader>=un`                 | Pop up a notification for app errors                     |
+| Keys          | Action                                                     |
+| ------------- | ---------------------------------------------------------- |
+| `<leader>=ug` | Widget guides, tree lines between widgets (off by default) |
+| `<leader>=ut` | Closing tags, the widget name after its closing `)`        |
+| `<leader>=uc` | Document colors, swatches for `Colors.red` etc.            |
+| `<leader>=us` | Color style: background → foreground → `■` swatch          |
+| `<leader>=un` | Pop up a notification for app errors                       |

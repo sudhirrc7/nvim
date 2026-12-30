@@ -317,5 +317,13 @@
             "DIRS = [(-1, 0), (0, 1), (1, 0), (0, -1)]"
         ],
         "description": "4-directional moves"
+    },
+    "fori": {
+        "prefix": "fori",
+        "body": [
+            "for ${1:i} in range(${2:n}):",
+            "\t$0"
+        ],
+        "description": "Indexed for loop"
     }
 }

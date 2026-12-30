@@ -230,5 +230,14 @@
             "}"
         ],
         "description": "Shortest paths with BinaryHeap, adj[u] = [(v, w)]"
+    },
+    "fori": {
+        "prefix": "fori",
+        "body": [
+            "for ${1:i} in ${2:0}..${3:n} {",
+            "\t$0",
+            "}"
+        ],
+        "description": "Indexed for loop"
     }
 }

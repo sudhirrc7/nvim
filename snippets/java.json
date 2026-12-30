@@ -251,5 +251,10 @@
             "}"
         ],
         "description": "Shortest paths with PriorityQueue, adj.get(u) = {v, w}"
+    },
+    "sout": {
+        "prefix": "sout",
+        "body": "System.out.println($0);",
+        "description": "Print to standard out"
     }
 }

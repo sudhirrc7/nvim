@@ -134,9 +134,8 @@ search every keymap.
 
 | Keys                          | Action                                      |
 | ----------------------------- | ------------------------------------------- |
-| `ff` / `fg`                   | Find files / live grep (fff.nvim)           |
-| `fz` / `fc`                   | Fuzzy grep / grep the word under the cursor |
-| `<leader>F` + `f` `g` `z` `c` | The same four, with leader                  |
+| `<leader>Ff` / `<leader>Fg`   | Find files / live grep (fff.nvim)           |
+| `<leader>Fz` / `<leader>Fc`   | Fuzzy grep / grep the word under the cursor |
 | `<leader>fz`                  | Jump to a directory with zoxide             |
 | `-` / `<leader>i-`            | Oil (buffer / float)                        |
 | `gd` (in Oil)                 | Permissions, size and time columns on/off   |

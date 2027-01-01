@@ -180,6 +180,7 @@ search every keymap.
 | Keys                          | Action                                             |
 | ----------------------------- | -------------------------------------------------- |
 | `<leader>gnn`                 | Neogit (`c` commit, `p` pull, `P` push, `f` fetch) |
+| `<leader>gz`                  | Toggle DiffBandit (`-` stage, `g?` all its keys)   |
 | `<leader>gb` / `<leader>go`   | Blame line / open the line on the remote           |
 | `<leader>ft` / `<leader>fT`   | Floating terminal (root dir / cwd)                 |
 | `<leader>tt`                  | tmux sessionizer                                   |

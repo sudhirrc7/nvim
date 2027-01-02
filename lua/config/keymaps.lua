@@ -520,9 +520,6 @@ if Snacks.scroll.enabled then
     end
 end
 
--- exit insert mode using jj
-map("i", "jj", "<Esc>", { noremap = true, silent = true })
-
 if vim.g.neovide then
     vim.g.neovide_scale_factor = 1.0
 

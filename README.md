@@ -16,7 +16,7 @@ runner.
   option.
 - **Terminal follows the editor.** When the colorscheme changes, its palette is
   written to theme files for kitty, Alacritty and Ghostty, and any running
-  terminal is reloaded.
+  terminal is reloaded. The tmux status bar (`~/.config/tmux/theme`) follows too.
 - **23 statusline styles.** `<leader>tl` opens a picker that previews each
   lualine style live as you move through the list.
 - **7 file explorer layouts.** `<leader>te` cycles the Snacks explorer between
@@ -150,7 +150,6 @@ search every keymap.
 | `<A-d>` / `<A-c>`          | Delete / change without yanking                           |
 | `<A-s>`                    | Save without formatting                                   |
 | `<C-e>`                    | Select all                                                |
-| `jj`                       | Leave insert mode                                         |
 | `[<CR>` / `]<CR>`          | Add blank lines above / below (takes a count)             |
 | `<A-o>` / `<A-i>`          | Grow / shrink the selection (treesitter / LSP)            |
 | `<leader>s1` / `s2` / `s3` | Replace the word under the cursor (`gI` / `gi` / confirm) |

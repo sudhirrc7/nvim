@@ -84,8 +84,12 @@ switchable styles should follow this pattern.
 - `config/termsync.lua` derives a 16-color ANSI palette from
   `g:terminal_color_*` (falling back to highlight groups) and writes theme
   files for kitty, Alacritty and Ghostty under `~/.config/`, then live-reloads
-  running terminals. `config/color.lua` has the shared hex/blend/contrast
-  helpers.
+  running terminals. The palette is read on `ColorScheme`, but files and
+  reloads wait 100 ms, because the theme picker loads a theme per cursor move.
+  It also writes `~/.local/state/tmux/palette.sh` (`render.tmux`, with a few
+  shades and an accent a terminal has no slot for) and runs
+  `~/.config/tmux/theme/theme.sh sync`, which redraws the tmux status bar.
+  `config/color.lua` has the shared hex/blend/contrast helpers.
 - Plugins that compute colors from the theme (e.g. lualine styles) must
   recompute on `ColorScheme`, since themes switch at runtime.
 

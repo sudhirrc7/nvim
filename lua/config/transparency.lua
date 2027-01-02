@@ -54,6 +54,11 @@ local groups = {
 
 M.enabled = util.read_state("transparent") == "1"
 
+-- The name the current theme was loaded with. Reloading g:colors_name can
+-- bring up another variant: kanagawa-wave calls itself "kanagawa", and
+-- solarized-osaka-light "solarized-osaka".
+local loaded
+
 function M.apply()
     if not M.enabled then
         return
@@ -77,9 +82,10 @@ end
 function M.set(enabled)
     M.enabled = enabled
     util.write_state("transparent", enabled and "1" or "0")
-    if vim.g.colors_name then
+    local name = loaded or vim.g.colors_name
+    if name then
         -- reloading fires ColorScheme, which re-applies (or skips) the clearing
-        vim.cmd.colorscheme(vim.g.colors_name)
+        vim.cmd.colorscheme(name)
     end
 end
 
@@ -90,7 +96,12 @@ end
 -- registered before the startup colorscheme loads, so it applies there too
 vim.api.nvim_create_autocmd("ColorScheme", {
     group = vim.api.nvim_create_augroup("transparency", { clear = true }),
-    callback = M.apply,
+    callback = function(args)
+        if args.match ~= "" then -- empty when a plugin fires the event itself
+            loaded = args.match
+        end
+        M.apply()
+    end,
 })
 
 return M
